@@ -1,7 +1,7 @@
 ## 2026-12-10: Framework a knihovna na grafy
 
 **Rozhodnutí:**
-React + TypeScript, grafy ECharts 
+React + TypeScript, grafy ECharts
 
 **Proč:**
 React - nejrozšířenější, ECharts pro heatmapy a možnost zpracování roků denních dat

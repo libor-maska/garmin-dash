@@ -7,14 +7,16 @@ Cíl: postavit Garmin Export Dashboard a naučit se při tom pracovat s AI tak, 
 ## 1. Pravidla práce
 
 ### Role
-| Já | Claude |
-|---|---|
-| Architektura, stack, datový model | Boilerplate, opakující se kód, UI komponenty |
-| Review každého diffu | Testy, refaktoring, hledání v kódu |
-| Těžká logika označená **[SÁM]** | Review mého kódu, nápovědy, vysvětlení |
-| Rozhodnutí o bezpečnosti a soukromí | Návrhy a varování |
+
+| Já                                  | Claude                                       |
+| ----------------------------------- | -------------------------------------------- |
+| Architektura, stack, datový model   | Boilerplate, opakující se kód, UI komponenty |
+| Review každého diffu                | Testy, refaktoring, hledání v kódu           |
+| Těžká logika označená **[SÁM]**     | Review mého kódu, nápovědy, vysvětlení       |
+| Rozhodnutí o bezpečnosti a soukromí | Návrhy a varování                            |
 
 ### Smyčka pro každý úkol
+
 1. **Explore:** Claude nejdřív čte a shrnuje, nic nepíše.
 2. **Plan:** plan mode (Shift+Tab). Plán si přečtu a opravím.
 3. **Implement:** až po schválení plánu.
@@ -24,6 +26,7 @@ Cíl: postavit Garmin Export Dashboard a naučit se při tom pracovat s AI tak, 
 7. **Poučení:** když Claude udělá chybu, která se může opakovat, doplním pravidlo do CLAUDE.md.
 
 ### Zásady
+
 - Jeden úkol = jedna konverzace = jeden commit (nebo pár commitů).
 - Práce ve větvích, do `main` přes pull request (od fáze 6).
 - **Soukromí:** reálný export nikdy nedávám do repa ani Claudovi. Claude dostává jen malé anonymizované fixtures (`fixtures/`), reálná data jsou v `data/` a ta je v `.gitignore`.
@@ -35,6 +38,7 @@ Cíl: postavit Garmin Export Dashboard a naučit se při tom pracovat s AI tak, 
 **Většinu kódu (zhruba 85–90 %) píše Claude.** Tahle sekce platí jen pro pár úkolů označených **[SÁM]**: první parser, normalizaci, slučování časových řad a agregaci pro heatmapu. V nich je jádro logiky, kterému musím rozumět do detailu, a jsou to moje příklady na pohovor. V těchto úkolech je Claude mentor, ne autor.
 
 ### Postup
+
 1. **Pochopit problém na papíře.** Jaký je vstup, jaký výstup a jaké jsou okrajové případy. Nakreslím si to.
 2. **Napsat testy jako první.** Konkrétní vstupy a očekávané výstupy, včetně okrajových případů.
 3. **Implementovat.** Dokumentace (MDN, TypeScript docs) je povolená, AI ne.
@@ -44,6 +48,7 @@ Cíl: postavit Garmin Export Dashboard a naučit se při tom pracovat s AI tak, 
 7. **Zápis.** 2–3 věty do `docs/decisions.md`: co jsem řešil, proč takhle a co mě překvapilo.
 
 ### Jak nastavit Clauda, aby mi nepsal kód
+
 - V Claude Code přepnout `/output-style` na **Learning**. Claude pak nechává části kódu k napsání mně.
 - Nebo na začátku konverzace dát mentorský prompt:
 
@@ -60,12 +65,14 @@ Cíl: postavit Garmin Export Dashboard a naučit se při tom pracovat s AI tak, 
 Lineární postup od nuly po hotový projekt. U každého kroku je fáze (podrobnosti v sekci 4).
 
 ### Teď hned (Fáze 0)
+
 1. **Vyžádat export:** garmin.com → Account → Data Management → Export Your Data → Request Data Export. Přijde e-mail s odkazem (může trvat i několik dní).
 2. **Rozhodnout framework** (React, nebo Svelte) **a knihovnu na grafy** (ECharts, nebo jiná) a zapsat proč. Zatím do poznámek, v kroku 7 to přenesu do `docs/decisions.md`.
 3. **Založit veřejné repo** `garmin-dash` na GitHubu (prázdné, bez README a .gitignore).
-4. **Pokračovat v kurzu** *Claude Code in action* (lekce průběžně, dokud nedorazí export).
+4. **Pokračovat v kurzu** _Claude Code in action_ (lekce průběžně, dokud nedorazí export).
 
 ### Kostra projektu (Fáze 1), lze začít i bez exportu
+
 5. Lokálně vytvořit projekt:
    ```
    npm create vite@latest garmin-dash -- --template react-ts   (nebo svelte-ts)
@@ -86,6 +93,7 @@ Lineární postup od nuly po hotový projekt. U každého kroku je fáze (podrob
 10. **Poslat CLAUDE.md na review mentorovi** (Claude v chatu).
 
 ### Data (Fáze 0 + 1), až dorazí export
+
 11. Rozbalit export do `data/`. **[SÁM]** projít složky a zapsat `docs/export-format.md` (soubory, pole, jednotky, formáty času).
 12. **[SÁM]** Navrhnout TypeScript typy datového modelu (`src/model/types.ts`).
 13. **[SÁM]** Vyrobit anonymizované fixtures: z každého důležitého souboru pár záznamů do `fixtures/`, bez e-mailu, ID a GPS. **Pozor na názvy souborů:** Garmin do nich dává e-mail nebo uživatelské jméno, takže přejmenovat i soubory, ne jen obsah. Zabalit je do `fixtures/sample-export.zip` se stejnou strukturou složek jako originál.
@@ -93,22 +101,25 @@ Lineární postup od nuly po hotový projekt. U každého kroku je fáze (podrob
 15. **[SÁM]** Parser `summarizedActivities` + testy. Pak review od Clauda.
 
 ### Parsery (Fáze 2)
+
 16. **[CC]** Nastavit permissions: povolit `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`. (V terminálu přes `/permissions`, v desktopové aplikaci přímo v `.claude/settings.json`.)
 17. **[CC]** Nastavit hook, ať se po každé úpravě souboru spustí typecheck. Testy v hooku ne, zdržovaly by. Pouštějí se v kroku Verify. (V terminálu přes `/hooks`, v desktopové aplikaci v `.claude/settings.json`.)
 18. **[CC]** Parsery UDS, spánek, health status, VO2max a zátěž (každý zvlášť, jeden commit na parser, s testy podle vzoru z kroku 15).
 19. **[SÁM]** Normalizace jednotek a časů + testy.
 20. **[SÁM]** Slučování ~100denních bloků do souvislé řady + testy.
 21. **[CC]** Dlouhá úloha: defenzivní parsování a pokrytí testy u všech parserů. Nechat běžet a průběžně řídit.
-22. Dodělat kurz *Claude Code in action*.
+22. Dodělat kurz _Claude Code in action_.
 
 ### Skills (Fáze 3)
-23. Projít kurz *Introduction to agent skills*.
+
+23. Projít kurz _Introduction to agent skills_.
 24. **[CC]** Vytvořit skill `new-parser` (`.claude/skills/new-parser/SKILL.md`) podle toho, jak vznikaly parsery v kroku 18.
 25. Otestovat ho na novém parseru (např. osobní rekordy nebo vybavení). Když něco vynechá, opravit skill, ne kód.
 26. **[CC]** Skill `new-dashboard-section`.
 
 ### Dashboard (Fáze 4)
-27. Projít kurz *Introduction to subagents*.
+
+27. Projít kurz _Introduction to subagents_.
 28. **[CC]** Přes `/agents` vytvořit subagenta `reviewer` (kontrola proti CLAUDE.md, výkon, bezpečnost).
 29. **[CC]** Upload obrazovka: drag & drop, progress, validace.
 30. **[CC]** Přehled (součty, rozpad podle sportu).
@@ -117,13 +128,15 @@ Lineární postup od nuly po hotový projekt. U každého kroku je fáze (podrob
 33. Po každé sekci spustit `reviewer`, opravit nálezy a commitnout.
 
 ### Ověřování UI (Fáze 5)
-34. Projít kurz *Introduction to MCP*.
+
+34. Projít kurz _Introduction to MCP_.
 35. **[CC]** `claude mcp add playwright npx @playwright/mcp@latest`. Pak úkol: „Otevři aplikaci, nahraj fixtures/sample-export.zip, udělej screenshot a zkontroluj všechny sekce.“
 36. **[CC]** E2E test v Playwrightu pro stejný scénář.
-37. *(volitelně)* Kurz *MCP: Advanced topics* a vlastní MCP server nad daty.
+37. _(volitelně)_ Kurz _MCP: Advanced topics_ a vlastní MCP server nad daty.
 
 ### Produkce (Fáze 6)
-38. Projít kurz *The AI-native SDLC playbook*.
+
+38. Projít kurz _The AI-native SDLC playbook_.
 39. Od teď pracovat ve větvích a do `main` jen přes pull request.
 40. **[CC]** GitHub Actions: lint, typecheck, test, build na každý PR.
 41. **[CC]** V Claude Code `/install-github-app`, ať Claude reviewuje pull requesty.
@@ -132,6 +145,7 @@ Lineární postup od nuly po hotový projekt. U každého kroku je fáze (podrob
 44. **[CC]** Onboarding stránka (jak si vyžádat export).
 
 ### Dokončení (Fáze 7 + portfolio)
+
 45. README se screenshoty, architekturou a privacy-first přístupem.
 46. Článek na osobní web: co psal Claude, co já a proč, co nefungovalo (podklad: `docs/decisions.md` a `docs/log.md`).
 47. Přidat projekt na osobní web (odkaz na demo i repo).
@@ -145,15 +159,17 @@ Lineární postup od nuly po hotový projekt. U každého kroku je fáze (podrob
 Legenda: **[SÁM]** = píšu sám · **[CC]** = s Claude Code · 🎓 = co trénuju z kurzů
 
 ### Fáze 0: Příprava bez AI
+
 - [ ] Vyžádat export z Garmin Connect (může trvat i několik dní)
 - [ ] **[SÁM]** Ručně projít strukturu exportu a zapsat do `docs/export-format.md`, které soubory a pole jsou důležité, v jakých jednotkách a formátu času jsou
 - [ ] **[SÁM]** Vybrat framework (React / Svelte) a knihovnu na grafy a zapsat důvod (v kroku 7 přenést do `docs/decisions.md`)
 - [ ] **[SÁM]** Navrhnout datový model (TypeScript typy) na papíře
-- [ ] Založit veřejné repo na GitHubu
+- [x] Založit veřejné repo na GitHubu
 
 🎓 Kdy LLM nepoužít: porozumění doméně a datům je moje práce.
 
 ### Fáze 1: Kostra projektu a CLAUDE.md
+
 - [ ] **[CC]** Vite + TypeScript + framework, ESLint, Prettier, Vitest
 - [ ] **[CC]** `/init` a pak **[SÁM]** ruční úprava CLAUDE.md (architektura, příkazy, konvence, zákazy, pravidla pro soukromí)
 - [ ] **[CC]** Vynutit zákaz čtení `data/` přes `deny` v `.claude/settings.json`
@@ -161,9 +177,10 @@ Legenda: **[SÁM]** = píšu sám · **[CC]** = s Claude Code · 🎓 = co trén
 - [ ] **[CC]** Rozbalení ZIPu přes `fflate` ve Web Workeru a vyhledání souborů podle regexu (nezávisle na uživateli v názvu, rozbalovat jen potřebné soubory)
 - [ ] **[SÁM]** Parser `summarizedActivities` (první parser píšu sám, aby byl vzorem pro ostatní)
 
-🎓 *Claude Code 101*: CLAUDE.md, smyčka explore → plan → implement → verify, kontext a `/clear`.
+🎓 _Claude Code 101_: CLAUDE.md, smyčka explore → plan → implement → verify, kontext a `/clear`.
 
 ### Fáze 2: Parsery a testy
+
 - [ ] **[CC]** Parsery: UDS (denní souhrny), spánek, health status, VO2max a zátěž
 - [ ] **[CC]** Testy ke každému parseru nad fixtures, včetně chybějících polí
 - [ ] **[SÁM]** **Normalizace:** jednotky (cm → km, m/s → tempo), časy (epoch ms, GMT vs. lokální)
@@ -172,16 +189,18 @@ Legenda: **[SÁM]** = píšu sám · **[CC]** = s Claude Code · 🎓 = co trén
 - [ ] **[CC]** Hook: po každé úpravě se spustí typecheck (testy až ve Verify)
 - [ ] **[CC]** Dlouhá úloha bez zásahu: „Doplň defenzivní parsování všech parserů a dotáhni pokrytí testy, ověřuj průběžně.“
 
-🎓 *Claude Code in action*: verify, hooks, permissions, řízení dlouhých úloh.
+🎓 _Claude Code in action_: verify, hooks, permissions, řízení dlouhých úloh.
 
 ### Fáze 3: Skills pro opakující se práci
+
 - [ ] **[CC]** Skill `new-parser`: postup soubor → typ → parser → normalizace → test → registrace
 - [ ] **[CC]** Skill `new-dashboard-section`: postup komponenta → graf → skrytí sekce, když chybí data
 - [ ] Ověřit, že nový parser přes skill dodrží konvence bez dalšího vysvětlování
 
-🎓 *Introduction to agent skills*.
+🎓 _Introduction to agent skills_.
 
 ### Fáze 4: Dashboard (MVP)
+
 - [ ] **[CC]** Upload: drag & drop, progress bar, validace, že jde o Garmin export
 - [ ] **[CC]** Přehled: počty, km, hodiny, kalorie, rozpad podle sportu
 - [ ] **[SÁM]** Agregace pro heatmapu (den → intenzita), UI pak **[CC]**
@@ -189,25 +208,28 @@ Legenda: **[SÁM]** = píšu sám · **[CC]** = s Claude Code · 🎓 = co trén
 - [ ] **[CC]** Subagent `reviewer`: kontroluje diff proti CLAUDE.md, výkon (velké exporty) a bezpečnost
 - [ ] **[CC]** Subagent na průzkum: „Zjisti, jak ECharts zvládá 5 let denních dat“ (výsledek do `docs/`)
 
-🎓 *Introduction to subagents*.
+🎓 _Introduction to subagents_.
 
 ### Fáze 5: Ověřování UI a MCP
+
 - [ ] **[CC]** Napojit Playwright MCP: Claude si sám otevře aplikaci, nahraje fixture ZIP, udělá screenshot a zkontroluje výsledek
 - [ ] **[CC]** E2E test: upload, pak dashboard se všemi sekcemi
-- [ ] *(volitelně)* Vlastní MCP server nad zpracovanými daty („kolik jsem naběhal v říjnu?“) jako cvičení z MCP SDK
+- [ ] _(volitelně)_ Vlastní MCP server nad zpracovanými daty („kolik jsem naběhal v říjnu?“) jako cvičení z MCP SDK
 
-🎓 *Introduction to MCP* (a případně *MCP: Advanced topics*).
+🎓 _Introduction to MCP_ (a případně _MCP: Advanced topics_).
 
 ### Fáze 6: Produkce a SDLC
+
 - [ ] **[CC]** GitHub Actions: lint, typecheck, testy, build na každý PR
 - [ ] **[CC]** Claude review na pull requesty (GitHub Action)
 - [ ] **[CC]** Deploy na Cloudflare Pages / Vercel s náhledem pro každý PR
 - [ ] **[SÁM]** Bezpečnostní kontrola: CSP hlavičky, žádné odesílání dat, žádné externí trackery. Ověřit v DevTools → Network, že se nic neposílá.
 - [ ] **[CC]** Onboarding stránka: jak si vyžádat export a proč to trvá
 
-🎓 *The AI-native SDLC playbook*.
+🎓 _The AI-native SDLC playbook_.
 
 ### Fáze 7: Další verze (podle chuti)
+
 - [ ] FIT soubory a mapa tras (Leaflet / MapLibre)
 - [ ] Detail aktivity (tep, tempo, převýšení)
 - [ ] IndexedDB cache
@@ -216,21 +238,23 @@ Legenda: **[SÁM]** = píšu sám · **[CC]** = s Claude Code · 🎓 = co trén
 ---
 
 ## 5. Certifikáty
+
 Kurzy procházím **průběžně**, vždy těsně před nebo během fáze, ke které patří (viz 🎓 v sekci 4). Na konci je projdu znovu a udělám quizy.
 
-| Kurz | Fáze | Hotovo |
-|---|---|---|
-| Claude Code 101 | 1 | ✅ |
-| Claude Code in action | 2 | ☐ |
-| Introduction to agent skills | 3 | ☐ |
-| Introduction to subagents | 4 | ☐ |
-| Introduction to MCP | 5 | ☐ |
-| MCP: Advanced topics | 5 (volitelně) | ☐ |
-| The AI-native SDLC playbook | 6 | ☐ |
+| Kurz                         | Fáze          | Hotovo |
+| ---------------------------- | ------------- | ------ |
+| Claude Code 101              | 1             | ✅     |
+| Claude Code in action        | 2             | ☐      |
+| Introduction to agent skills | 3             | ☐      |
+| Introduction to subagents    | 4             | ☐      |
+| Introduction to MCP          | 5             | ☐      |
+| MCP: Advanced topics         | 5 (volitelně) | ☐      |
+| The AI-native SDLC playbook  | 6             | ☐      |
 
 ---
 
 ## 6. Výstupy do portfolia
+
 - [ ] Živé demo (bez registrace, vyzkouší si ho kdokoli)
 - [ ] README: screenshoty, architektura, privacy-first přístup
 - [ ] Veřejný `CLAUDE.md` a složka `.claude/` (skills, agenti, hooks) jako důkaz, že s AI umím pracovat
@@ -240,6 +264,7 @@ Kurzy procházím **průběžně**, vždy těsně před nebo během fáze, ke kt
 ---
 
 ## 7. Deník
+
 Po každém sezení jeden řádek do `docs/log.md`:
 
 ```
